@@ -6,6 +6,24 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 
+/**
+ * @OA\Get(
+ *     path="/cart/emails",
+ *     summary="Get email addresses for all people currently in the session cart",
+ *     tags={"Cart"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Response(response=200, description="Email list for the current cart",
+ *         @OA\JsonContent(
+ *             @OA\Property(property="emails", type="array", @OA\Items(type="string"),
+ *                 description="Unique email addresses (including sToEmailAddress if configured)")
+ *         )
+ *     )
+ * )
+ */
+$app->get('/cart/emails', function (Request $request, Response $response): Response {
+    return SlimUtils::renderJSON($response, ['emails' => Cart::getEmails()]);
+});
+
 $app->group('/cart', function (RouteCollectorProxy $group): void {
     /**
      * @OA\Get(

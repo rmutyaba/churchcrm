@@ -2,8 +2,6 @@
 
 namespace ChurchCRM\dto;
 
-use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2r;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\GroupService;
@@ -192,23 +190,28 @@ class Cart
             ->find();
     }
 
-    public static function getEmailLink(): string
+    /**
+     * Returns unique email addresses for all people in the cart, plus sToEmailAddress if configured.
+     *
+     * @return string[]
+     */
+    public static function getEmails(): array
     {
-        /* @var $cartPerson ChurchCRM\Person */
-        $people = Cart::getCartPeople();
-        $emailAddressArray = [];
-        foreach ($people as $cartPerson) {
-            if (!empty($cartPerson->getEmail())) {
-                $emailAddressArray[] = $cartPerson->getEmail();
+        $emails = [];
+        foreach (Cart::getCartPeople() as $cartPerson) {
+            $email = (string) $cartPerson->getEmail();
+            if ($email !== '') {
+                $emails[] = $email;
             }
         }
-        $delimiter = AuthenticationManager::getCurrentUser()->getUserConfigString('sMailtoDelimiter');
-        $sEmailLink = implode($delimiter, array_unique(array_filter($emailAddressArray)));
-        if (!empty(SystemConfig::getValue('sToEmailAddress')) && !stristr($sEmailLink, (string) SystemConfig::getValue('sToEmailAddress'))) {
-            $sEmailLink .= $delimiter . SystemConfig::getValue('sToEmailAddress');
+        $emails = array_values(array_unique($emails));
+
+        $defaultTo = SystemConfig::getValue('sToEmailAddress');
+        if ($defaultTo !== '' && !in_array($defaultTo, $emails, true)) {
+            $emails[] = $defaultTo;
         }
 
-        return $sEmailLink;
+        return $emails;
     }
 
     public static function getSMSLink(): string
