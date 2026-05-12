@@ -107,7 +107,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </a>
                 <?php if ($canEmail): ?>
                     <!-- Email dropdowns populated asynchronously by /api/people/emails -->
-                    <div id="people-email-actions" class="d-none" data-label-all="<?= gettext('All People') ?>">
+                    <div id="people-email-actions" class="d-none" data-label-all="<?= InputUtils::escapeAttribute(gettext('All People')) ?>">
                         <div class="dropdown">
                             <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                 <i class="fa-solid fa-envelope me-1"></i><?= gettext('Email All') ?>

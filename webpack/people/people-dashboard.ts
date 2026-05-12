@@ -14,14 +14,16 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function buildMenuItems(emails: string[], prefix: string): string {
-    const escaped = escapeForAttribute(emails.join(","));
+    const encoded = encodeURIComponent(emails.join(","));
+    const escaped = escapeForAttribute(encoded);
     return `<a class="dropdown-item" href="${prefix}${escaped}" target="_blank" rel="noopener noreferrer">${window.CRM?.escapeHtml?.(labelAll) || labelAll}</a>`;
   }
 
   function buildRoleItems(byRole: Record<string, string[]>, prefix: string): string {
     let html = '<div class="dropdown-divider"></div>';
     Object.entries(byRole).forEach(([role, roleEmails]) => {
-      const escaped = escapeForAttribute(roleEmails.join(","));
+      const encoded = encodeURIComponent(roleEmails.join(","));
+      const escaped = escapeForAttribute(encoded);
       const escapedRole = window.CRM?.escapeHtml?.(role) || role;
       html += `<a class="dropdown-item" href="${prefix}${escaped}" target="_blank" rel="noopener noreferrer">${escapedRole}</a>`;
     });

@@ -161,10 +161,14 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
  *                 description="Emails grouped by classification role name",
  *                 @OA\AdditionalProperties(type="array", @OA\Items(type="string")))
  *         )
- *     )
+ *     ),
+ *     @OA\Response(response=403, description="User does not have email permission")
  * )
  */
 $app->get('/people/emails', function (Request $request, Response $response): Response {
+    if (!$_SESSION['user']->isEmailEnabled()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Email is disabled for this user'), [], 403, null, $request);
+    }
     $personService = new PersonService();
     return SlimUtils::renderJSON($response, $personService->getMailingEmails());
 });

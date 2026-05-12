@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const joined = data.emails.join(",");
       toBtn.href = `mailto:${joined}`;
       if (bccBtn) {
-        bccBtn.href = `mailto:?bcc=${joined}`;
+        bccBtn.href = `mailto:?bcc=${encodeURIComponent(joined)}`;
       }
       group?.classList.remove("d-none");
     });
