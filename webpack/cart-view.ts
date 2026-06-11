@@ -28,10 +28,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       const joined = data.emails.join(",");
-      toBtn.href = `mailto:${joined}`;
+      toBtn.href = `mailto:${encodeURIComponent(joined)}`;
       if (bccBtn) {
         bccBtn.href = `mailto:?bcc=${encodeURIComponent(joined)}`;
       }
       group?.classList.remove("d-none");
-    });
+    })
+    .catch((err) => console.error("Failed to load emails:", err));
 });

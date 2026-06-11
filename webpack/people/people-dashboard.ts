@@ -48,5 +48,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       emailActionsContainer?.classList.remove("d-none");
-    });
+    })
+    .catch((err) => console.error("Failed to load emails:", err));
 });
