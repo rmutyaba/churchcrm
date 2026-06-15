@@ -145,8 +145,9 @@ $inactive = (int) $event->getInActive() === 1;
     <!-- Did Not Attend — shown only after event ends, only when groups are linked -->
     <?php if ($eventEnded && !empty($linkedGroups)): ?>
       <?php
-        $nonAttendeeEmails = implode(',', array_filter(array_column($nonAttendees, 'email')));
-        $eventTitle = InputUtils::escapeHTML($event->getTitle());
+        $rawEmails = array_unique(array_filter(array_column($nonAttendees, 'email')));
+        $nonAttendeeEmails = implode(',', $rawEmails);
+        $eventTitle = $event->getTitle();  // raw, not HTML-escaped — used only in URL encoding
       ?>
       <div class="card">
         <div class="card-header">
@@ -161,7 +162,7 @@ $inactive = (int) $event->getInActive() === 1;
           <?php if (!empty($nonAttendees)): ?>
             <div class="card-options gap-1">
               <?php if ($emailEnabled && $nonAttendeeEmails !== ''): ?>
-                <a href="mailto:<?= htmlspecialchars($nonAttendeeEmails, ENT_QUOTES) ?>?subject=<?= rawurlencode($eventTitle) ?>"
+                <a href="mailto:?bcc=<?= rawurlencode($nonAttendeeEmails) ?>&subject=<?= rawurlencode($eventTitle) ?>"
                    class="btn btn-sm btn-outline-primary">
                   <i class="ti ti-mail me-1"></i><?= gettext('Email All') ?>
                 </a>

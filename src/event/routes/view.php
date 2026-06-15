@@ -94,26 +94,18 @@ $app->get('/view/{id}', function (Request $request, Response $response, array $a
             ->endUse()
             ->leftJoinEventAttend()
             ->addJoinCondition('EventAttend', 'event_attend.event_id = ?', $event->getId())
-            ->withColumn('(CASE WHEN event_attend.checkin_date IS NOT NULL THEN 1 ELSE 0 END)', 'IsAttended')
+            ->where('event_attend.checkin_date IS NULL')
+            ->groupBy('person.Id')
             ->find();
 
-        $seen = [];
         foreach ($members as $person) {
-            $personId = $person->getId();
-            if (isset($seen[$personId])) {
-                continue;
-            }
-            $seen[$personId] = true;
-
-            if ((int) $person->getVirtualColumn('IsAttended') === 0) {
-                $nonAttendees[] = [
-                    'personId'  => $personId,
+            $nonAttendees[] = [
+                    'personId'  => $person->getId(),
                     'fullName'  => $person->getFullName(),
                     'email'     => $person->getEmail(),
                     'cellPhone' => $person->getCellPhone(),
                     'homePhone' => $person->getHomePhone(),
                 ];
-            }
         }
         usort($nonAttendees, fn ($a, $b) => strcmp($a['fullName'], $b['fullName']));
     }
@@ -136,6 +128,5 @@ $app->get('/view/{id}', function (Request $request, Response $response, array $a
         'eventEnded'     => $eventEnded,
         'nonAttendees'   => $nonAttendees,
         'emailEnabled'   => SystemConfig::isEmailEnabled(),
-        'smsEnabled'     => SystemConfig::hasValidSMSServerSettings(),
     ]);
 });
