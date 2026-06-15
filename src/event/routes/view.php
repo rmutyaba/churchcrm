@@ -95,7 +95,7 @@ $app->get('/view/{id}', function (Request $request, Response $response, array $a
             ->leftJoinEventAttend()
             ->addJoinCondition('EventAttend', 'event_attend.event_id = ?', $event->getId())
             ->where('event_attend.checkin_date IS NULL')
-            ->groupBy('person.Id')
+            ->groupBy('Person.Id')
             ->find();
 
         foreach ($members as $person) {
