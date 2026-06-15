@@ -7,14 +7,17 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const emailActionsContainer = document.getElementById("people-email-actions");
-  const labelAll = emailActionsContainer?.getAttribute("data-label-all") || "All People";
+  if (!emailActionsContainer) {
+    return;
+  }
+  const labelAll = emailActionsContainer.getAttribute("data-label-all") || "All People";
 
   function escapeForAttribute(str: string): string {
     return str.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   }
 
   function buildMenuItems(emails: string[], prefix: string): string {
-    const encoded = encodeURIComponent(emails.join(","));
+    const encoded = emails.map((e) => encodeURIComponent(e)).join(",");
     const escaped = escapeForAttribute(encoded);
     return `<a class="dropdown-item" href="${prefix}${escaped}" target="_blank" rel="noopener noreferrer">${window.CRM?.escapeHtml?.(labelAll) || labelAll}</a>`;
   }
@@ -22,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function buildRoleItems(byRole: Record<string, string[]>, prefix: string): string {
     let html = '<div class="dropdown-divider"></div>';
     Object.entries(byRole).forEach(([role, roleEmails]) => {
-      const encoded = encodeURIComponent(roleEmails.join(","));
+      const encoded = roleEmails.map((e) => encodeURIComponent(e)).join(",");
       const escaped = escapeForAttribute(encoded);
       const escapedRole = window.CRM?.escapeHtml?.(role) || role;
       html += `<a class="dropdown-item" href="${prefix}${escaped}" target="_blank" rel="noopener noreferrer">${escapedRole}</a>`;

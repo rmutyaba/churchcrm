@@ -114,7 +114,7 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
 
     /**
      * @OA\Delete(
-     *     path="/api/user/{userId}/",
+     *     path="/api/user/{userId}",
      *     summary="Delete a user account (Admin role required)",
      *     tags={"Admin"},
      *     security={{"ApiKeyAuth":{}}},

@@ -5,6 +5,7 @@ namespace ChurchCRM\dto;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Service\GroupService;
 
 class Cart
@@ -193,19 +194,32 @@ class Cart
 
     /**
      * Returns unique email addresses for all people in the cart, plus sToEmailAddress if configured.
+     * Respects the iDoNotEmailPropertyId exclusion setting (consistent with PersonService::getMailingEmails).
      *
      * @return string[]
      */
     public static function getEmails(): array
     {
+        $doNotEmailSet = [];
+        $doNotEmailPropId = (int) SystemConfig::getValue('iDoNotEmailPropertyId');
+        if ($doNotEmailPropId > 0) {
+            foreach (RecordPropertyQuery::create()->filterByPropertyId($doNotEmailPropId)->find() as $r) {
+                $doNotEmailSet[(int) $r->getRecordId()] = true;
+            }
+        }
+
         $emails = [];
+        $emailsSeen = [];
         foreach (Cart::getCartPeople() as $cartPerson) {
+            if (isset($doNotEmailSet[(int) $cartPerson->getId()])) {
+                continue;
+            }
             $email = (string) $cartPerson->getEmail();
-            if ($email !== '') {
+            if ($email !== '' && !isset($emailsSeen[$email])) {
+                $emailsSeen[$email] = true;
                 $emails[] = $email;
             }
         }
-        $emails = array_values(array_unique($emails));
 
         $defaultTo = SystemConfig::getValue('sToEmailAddress');
         if ($defaultTo !== '' && !in_array($defaultTo, $emails, true)) {

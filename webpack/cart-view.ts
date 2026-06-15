@@ -27,10 +27,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!data.emails || data.emails.length === 0) {
         return;
       }
-      const joined = data.emails.join(",");
-      toBtn.href = `mailto:${encodeURIComponent(joined)}`;
+      const encoded = data.emails.map((e) => encodeURIComponent(e)).join(",");
+      toBtn.href = `mailto:${encoded}`;
       if (bccBtn) {
-        bccBtn.href = `mailto:?bcc=${encodeURIComponent(joined)}`;
+        bccBtn.href = `mailto:?bcc=${encoded}`;
       }
       group?.classList.remove("d-none");
     })
