@@ -215,14 +215,14 @@ class Cart
                 continue;
             }
             $email = (string) $cartPerson->getEmail();
-            if ($email !== '' && !isset($emailsSeen[$email])) {
-                $emailsSeen[$email] = true;
+            if ($email !== '' && !isset($emailsSeen[strtolower($email)])) {
+                $emailsSeen[strtolower($email)] = true;
                 $emails[] = $email;
             }
         }
 
         $defaultTo = SystemConfig::getValue('sToEmailAddress');
-        if ($defaultTo !== '' && !in_array($defaultTo, $emails, true)) {
+        if ($defaultTo !== '' && !isset($emailsSeen[strtolower($defaultTo)])) {
             $emails[] = $defaultTo;
         }
 
