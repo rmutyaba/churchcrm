@@ -196,6 +196,27 @@ class User extends BaseUser
     }
 
     /**
+     * Returns true if the current user may read basic metadata for any family.
+     * All authenticated users have this capability by default.
+     */
+    public function canReadFamily(): bool
+    {
+        return true; // read is a default capability for all authenticated users
+    }
+
+    /**
+     * Returns true if the current user may read basic metadata for any person.
+     * All authenticated users have this capability by default.
+     *
+     * @param int $personId The ID of the person to potentially read
+     * @return bool True if user can read this person's record
+     */
+    public function canReadPerson(int $personId): bool
+    {
+        return true; // read is a default capability for all authenticated users
+    }
+
+    /**
      * Check if the user can edit a specific person's record.
      * Combines role-based (EditRecords) and object-level (EditSelf + family/own) authorization.
      *
@@ -218,7 +239,11 @@ class User extends BaseUser
             }
 
             // Can edit family members (if person has a family)
-            if ($personFamilyId > 0 && $personFamilyId === $this->getPerson()->getFamId()) {
+            $person = $this->getPerson();
+            if ($person === null) {
+                return false;
+            }
+            if ($personFamilyId > 0 && $personFamilyId === (int) $person->getFamId()) {
                 return true;
             }
         }
@@ -228,22 +253,22 @@ class User extends BaseUser
 
     /**
      * Check if the user can view/access a specific family's record.
-     * Admin and EditRecords users can access any family.
-     * EditSelf-only users can only access their own family.
+     * All authenticated users can read any family by default (canReadFamily()).
+     * EditSelf-only users are further restricted to their own family.
      *
      * @param int $familyId The ID of the family to potentially view
      * @return bool True if user can view this family's record
      */
     public function canViewFamily(int $familyId): bool
     {
-        if ($this->isAdmin() || $this->isEditRecordsEnabled()) {
-            return true;
+        if ($this->isEditSelfEnabled() && !$this->isAdmin() && !$this->isEditRecordsEnabled()) {
+            $person = $this->getPerson();
+            if ($person === null) {
+                return false;
+            }
+            return $familyId > 0 && $familyId === (int) $person->getFamId();
         }
-        if ($this->isEditSelfEnabled()) {
-            // EditSelf users may only access their own family
-            return $familyId > 0 && $familyId === (int) $this->getPerson()->getFamId();
-        }
-        return false;
+        return true;
     }
 
     /**
